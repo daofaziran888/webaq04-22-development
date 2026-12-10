@@ -70,3 +70,25 @@ npm run build
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
 - 想回到初始数据：清掉浏览器里 `fiber-patrol-desk:entries` 这一项，或调用 `resetModule(模块)`。
+
+## 巡线报告导出交付与资料归档核查
+
+巡线报告（`/report`）在通用清单导出之外，新增了**导出交付凭据**链路：
+
+- 首次打开即播种 **62 份巡线报告**（`src/data/report-seed.ts`），其中 `FT-7` 为
+  甲版（已撤回，id 61）/乙版（已确认，id 62）两行，`R-7` 为甲版（id 59，已带既有
+  签出号 `QC-R7-A-20261203-001` 与原始交付件）与乙版（id 60）。
+- 交付前由 `src/domain/report-delivery.ts` 独立核对**刊期、区段、签出版本**三项，
+  交付件只绑定单个报告版本（单个 report id），甲乙并发确认也不会混单；凭据含
+  交付号、签出号、三项核对值与内容校验码（哈希）。
+- 报告详情（点击行或「打开报告」，支持 `/report?reportId=<id>` 深链）顶部即为
+  「签出保障」与「导出交付凭据」动作区；同一签出再次导出返回**同一原交付件**
+  （同交付号、同哈希，台账记录重新取件次数），「签出新资料」则生成新签出号与新交付号。
+- 资料归档工作台（`/archive`，`src/views/ArchiveWorkbench.vue`）可凭甲版签出号
+  **查验实物**（兼容既有签出的甲版，甲版记录不会被乙版替代改写）；乙版确认并替代
+  甲版后幂等生成确切档号（如 `DA-2026-R7-B-0001`）的归档待办与归档登记行。
+- 交付台账持久化在 `fiber-patrol-desk:report-checkouts`、
+  `fiber-patrol-desk:report-deliveries`、`fiber-patrol-desk:archive-todos`、
+  `fiber-patrol-desk:series-supersessions`；多页面同源共享并通过 `storage` 事件实时刷新。
+- 不变量测试见 `frontend/tests/report-delivery.test.ts`（`npm test`）。
+

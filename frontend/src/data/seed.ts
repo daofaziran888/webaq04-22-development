@@ -1,4 +1,5 @@
 import type { EntryRow } from './types'
+import { buildReportRows } from './report-seed'
 
 // 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
 export const SEED_ROWS: Record<string, EntryRow[]> = {
@@ -576,47 +577,7 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "附注": "巡线安排样例3"
     }
   ],
-  "report": [
-    {
-      "id": 1,
-      "status": "草稿",
-      "pending": true,
-      "abnormal": false,
-      "巡线日期": "2026-09-01",
-      "区段编号": "REPO-0001",
-      "发现问题": "巡线报告样例1",
-      "登记编号": "REPO-0001",
-      "负责人": "巡线报告样例1",
-      "生效版本": "巡线报告样例1",
-      "附注": "巡线报告样例1"
-    },
-    {
-      "id": 2,
-      "status": "待确认",
-      "pending": true,
-      "abnormal": true,
-      "巡线日期": "2026-09-02",
-      "区段编号": "REPO-0002",
-      "发现问题": "巡线报告样例2",
-      "登记编号": "REPO-0002",
-      "负责人": "巡线报告样例2",
-      "生效版本": "巡线报告样例2",
-      "附注": "巡线报告样例2"
-    },
-    {
-      "id": 3,
-      "status": "已确认",
-      "pending": false,
-      "abnormal": false,
-      "巡线日期": "2026-09-03",
-      "区段编号": "REPO-0003",
-      "发现问题": "巡线报告样例3",
-      "登记编号": "REPO-0003",
-      "负责人": "巡线报告样例3",
-      "生效版本": "巡线报告样例3",
-      "附注": "巡线报告样例3"
-    }
-  ],
+  "report": buildReportRows(),
   "archive": [
     {
       "id": 1,

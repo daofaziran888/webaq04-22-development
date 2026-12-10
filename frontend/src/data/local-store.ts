@@ -8,7 +8,7 @@ function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
 }
 
-function readStorage(): Record<string, EntryRow[]> {
+function readRawStorage(): Record<string, EntryRow[]> {
   const fallback = clone(SEED_ROWS)
   if (typeof window === 'undefined' || !window.localStorage) {
     return fallback
@@ -29,9 +29,17 @@ function readStorage(): Record<string, EntryRow[]> {
 
 let cache: Record<string, EntryRow[]> | null = null
 
+// 其它页面（另一个标签页 / Playwright 页面）写入后，本页面缓存立即失效，
+// 避免两个页面各自持有旧数组而把对方的状态覆盖回去。
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY) cache = null
+  })
+}
+
 export function allRows(): Record<string, EntryRow[]> {
   if (cache === null) {
-    cache = readStorage()
+    cache = readRawStorage()
   }
   return cache
 }
@@ -46,6 +54,22 @@ export function saveRows(key: string, rows: EntryRow[]): void {
   if (typeof window !== 'undefined' && window.localStorage) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   }
+}
+
+/**
+ * 跨页面安全的读-改-写：每次都从 localStorage 取最新数组再应用变更，
+ * 同步执行区间内不会被本页面其它逻辑打断；并发页面的动作按浏览器存储顺序落盘。
+ */
+export function updateRows(key: string, mutator: (rows: EntryRow[]) => EntryRow[]): EntryRow[] {
+  const latest = readRawStorage()
+  const current = latest[key] ? clone(latest[key]) : clone(SEED_ROWS[key] ?? [])
+  const nextRows = mutator(current)
+  const next = { ...latest, [key]: nextRows }
+  cache = next
+  if (typeof window !== 'undefined' && window.localStorage) {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+  }
+  return nextRows
 }
 
 export function resetRows(key: string): EntryRow[] {
